@@ -14,44 +14,22 @@ void drawHexagonOutline(float xCenter, float yCenter, float radius, float depth,
     C2D_DrawLine(xCenter - sqrtf(3)*radius/2, yCenter - (radius/2), color, xCenter, yCenter-radius, color, thickness, depth);
 }
 
-
-// given the total height of the game and the radius of the map it gives the height of the small hexagons
-float innerHexRadius(int hexRadius, float screenHeight){
-    return screenHeight / (1 + (1.5*hexRadius));
-}
-
-void hexCoordToScreenPos(float *screenX, float *screenY, HexCoord coord, float xOrigin, float yOrigin, int hexRadius, float screenHeight){
-    // hex to cartesian
-    float x = (sqrt(3) * coord.q  +  sqrt(3)/2 * coord.r);
-    float y = (                         3.0/2 * coord.r);
-    // scale cartesian coordinates
-    float size = innerHexRadius(hexRadius, screenHeight);
-    (*screenX) = x * size + xOrigin;
-    (*screenY) = y * size + yOrigin;
-}
-
-void drawGame(C3D_RenderTarget* topScreen, C3D_RenderTarget* bottomScreen, Game* game){
+void drawGame(GfxObj* gfx, Game* game){
+    C3D_RenderTarget* topScreen = gfx->topScreen;
+    C3D_RenderTarget* bottomScreen = gfx->bottomScreen;
     u32 clrBlack = C2D_Color32(0x0, 0x0, 0x0, 0xFF);
     u32 clrWhite = C2D_Color32(0xFF, 0xFF, 0xFF, 0xFF);
+    u32 clrPink = C2D_Color32(0x9f, 0x43, 0xd9, 0xA0);
+    u32 clrGreen = C2D_Color32(0x43, 0x9f, 0x43, 0xA0);
+    C2D_TextBufClear(gfx->textBuffer);
     C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
     C2D_TargetClear(topScreen, clrWhite);
     C2D_SceneBegin(topScreen);
 
-    C2D_TextBuf textBuf = C2D_TextBufNew(128);
     static C2D_Text textObj;
-    C2D_TextParse(&textObj, textBuf, game->level.chats);
+    C2D_TextParse(&textObj, gfx->textBuffer, game->level.chats);
     C2D_DrawText(&textObj, 0, 20, 20, 0, 1, 1);
-    
-    // C2D_DrawTriangle(50 / 2, SCREEN_HEIGHT - 50, clrWhite, 
-	// 		0,  SCREEN_HEIGHT, clrBlack,
-	// 		50, SCREEN_HEIGHT, clrBlack, 0);
-    // C2D_DrawLine(20, 20, clrBlack, 150, 100, clrBlack, 5, 0);
-    // C2D_DrawRectangle(TOP_SCREEN_WIDTH - 50, 0, 0, 50, 50, clrBlack,clrBlack,clrBlack,clrBlack);
-    // C2D_DrawCircleSolid(TOP_SCREEN_WIDTH - 25, SCREEN_HEIGHT - 25, 0, 25, clrBlack);
-        
-    // C3D_FrameEnd(0);
 
-    // C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
     C2D_TargetClear(bottomScreen, clrWhite);
     C2D_SceneBegin(bottomScreen);
 
@@ -72,7 +50,8 @@ void drawGame(C3D_RenderTarget* topScreen, C3D_RenderTarget* bottomScreen, Game*
     float circRad = hexRad * 0.4;
     float textHeightIdeal = hexRad*2 * 0.7;
         
-    for(PuzzlePiece piece : game->level.pieces){
+    for(auto pieceAndCoord : game->level.pieces){
+        PuzzlePiece piece = pieceAndCoord.second;
         if(piece.type == X_CROSS){
             float screenX, screenY;
             hexCoordToScreenPos(&screenX, &screenY, piece.position, BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, rad, SCREEN_HEIGHT/2);
@@ -81,43 +60,80 @@ void drawGame(C3D_RenderTarget* topScreen, C3D_RenderTarget* bottomScreen, Game*
             float screenX, screenY;
             hexCoordToScreenPos(&screenX, &screenY, piece.position, BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, rad, SCREEN_HEIGHT/2);
             // this text stuff could/should prob be moved out of the loop
-            C2D_TextBuf numTextBuf = C2D_TextBufNew(8);
-            C2D_Text numText;
-            C2D_TextParse(&numText, numTextBuf, std::to_string(piece.data).c_str());
+            static C2D_Text numText;
+            C2D_TextParse(&numText, gfx->textBuffer, std::to_string(piece.data).c_str());
             C2D_TextOptimize(&numText);
             float textWidthDef, textHeightDef;
             C2D_TextGetDimensions(&numText, 1, 1, &textWidthDef, &textHeightDef);
             float textScale = textHeightIdeal / textHeightDef;
             float actualWidth = textWidthDef * textScale;
-            C2D_DrawText(&numText, 0, screenX - (actualWidth/2) + 2, screenY - (textHeightIdeal/2) + 2, 0, textScale, textScale);
+            C2D_DrawText(&numText, 0, screenX - (actualWidth/2), screenY - (textHeightIdeal/2), 0, textScale, textScale);
         }
         // do the circles later for performance?
     }
 
     // circles now
-    for(PuzzlePiece piece : game->level.pieces){
+    for(auto pieceAndCoord : game->level.pieces){
+        PuzzlePiece piece = pieceAndCoord.second;
         if(piece.type == STRAIGHT_LINE){
             float screenX, screenY;
             hexCoordToScreenPos(&screenX, &screenY, piece.position, BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, rad, SCREEN_HEIGHT/2);
-            // C2D_DrawRectSolid(screenX - squareRad, screenY - squareRad, 0, squareRad * 2, squareRad * 2, clrBlack);
-            C2D_DrawCircle(screenX, screenY, 100, circRad, clrBlack, clrBlack, clrBlack, clrBlack);
+            C2D_DrawCircleSolid(screenX, screenY, 0, circRad, clrBlack);
+            C2D_DrawCircleSolid(screenX, screenY, 0, circRad-2, clrWhite);
         } else if(piece.type == ROTATE_LINE){
             float screenX, screenY;
             hexCoordToScreenPos(&screenX, &screenY, piece.position, BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, rad, SCREEN_HEIGHT/2);
-            C2D_DrawCircleSolid(screenX, screenY, 100, circRad, clrBlack);
+            C2D_DrawCircleSolid(screenX, screenY, 0, circRad, clrBlack);
         }
-        // do the circles later for performance?
     }
 
-    C2D_DrawCircle(BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, 100, BOTTOM_SCREEN_WIDTH/2, clrBlack, clrBlack, clrBlack, clrBlack);
+    // ok so it sayssss we're not supposed to switch back and forth between circles and not circles. But. i want lines over my circles sooo.
+    // idk, maybe rewrite to use a triangle fan based thing for the circles instead?
 
-    // C2D_TextBuf textBuf = C2D_TextBufNew(128);
-    // static C2D_Text textObj;
-    // C2D_TextParse(&textObj, textBuf, "hiiii");
-    // C2D_DrawText(&textObj, 0, 20, 20, 0, 1, 1);
-    // C2D_DrawLine(20, 20, clrBlack, 150, 100, clrBlack, 5, 0);
+    // doing lines now
 
-    // drawHexagonOutline(BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, SCREEN_HEIGHT/2, 0, clrBlack, 1);
+    for(HexLine line : game->lines){
+        float xStart, yStart, xEnd, yEnd;
+        hexCoordToScreenPos(&xStart, &yStart, line.start, BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, rad, SCREEN_HEIGHT/2);
+        hexCoordToScreenPos(&xEnd, &yEnd, line.end, BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, rad, SCREEN_HEIGHT/2);
+        u32 clrToUse = game->victory ? clrGreen : clrBlack;
+        C2D_DrawLine(xStart, yStart, clrToUse, xEnd, yEnd, clrToUse, 3, 0);
+    }
+
+    touchPosition touch;
+    
+    //Read the touch screen coordinates
+    hidTouchRead(&touch);
+    C2D_DrawRectangle(touch.px-5, touch.py-5, 0, 10, 10, clrPink, clrPink, clrPink, clrPink);
+
+    if(touch.px > 0 && touch.py > 0){
+        HexCoord onHex = screenPosToHexCoord(touch.px, touch.py, BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, rad, SCREEN_HEIGHT/2);
+        float hexCentX, hexCentY;
+        hexCoordToScreenPos(&hexCentX, &hexCentY, onHex, BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, rad, SCREEN_HEIGHT/2);
+        C2D_DrawRectangle(hexCentX-5, hexCentY-5, 0, 10, 10, clrPink, clrPink, clrPink, clrPink);
+    }
+
 
     C3D_FrameEnd(0);
 };
+
+void graphicsInit(GfxObj* gfx){
+    gfxInitDefault();
+	C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
+	C2D_Init(C2D_DEFAULT_MAX_OBJECTS);
+	C2D_Prepare();
+	// consoleInit(GFX_BOTTOM, NULL);
+
+	// Create screens
+	C3D_RenderTarget* top = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
+	C3D_RenderTarget* bottom = C2D_CreateScreenTarget(GFX_BOTTOM, GFX_LEFT); // side?
+    gfx->topScreen = top;
+    gfx->bottomScreen = bottom;
+    gfx->textBuffer = C2D_TextBufNew(2048);
+}
+void graphicsUninit(GfxObj* gfx){
+    C2D_TextBufDelete(gfx->textBuffer);
+    C2D_Fini();
+	C3D_Fini();
+	gfxExit();
+}

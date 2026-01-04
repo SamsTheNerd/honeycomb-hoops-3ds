@@ -2,7 +2,8 @@ bin/
 build/
 lib/
 .*/
-*.3dsx
+# *.3dsx
+*.lst
 *.smdh
 *.elf
 *.t3x
