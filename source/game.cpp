@@ -14,38 +14,42 @@ bool validateGameSolution(Game* game){
      *  - rotated
      *     - do like straight but not
      *  - numbers
-     *     - um. idk
+     *     - there's only like,, 6 possible relevant lines, can just hardcore that to get like,, effectively a 6 long binary string. 
+     *     - then just check for longest string of them? 
      *  - x shapes
      *     - check for degree 4 and that each connection has a matching back connection
-     * 
+     *  - check for connectivity
+     *     - bfs and verify all lines/touched hexagons are reachable
      */
 
-    printf("enter!\n");
+    if(game->lines.size() == 0) return false; // haven't even started!
+
     // first let's collect our edges for easier lookup
     std::map<HexCoord, std::vector<HexCoord>> edges;
     int rad = game->level.radius;
-    // for(int q = -rad; q <= rad; q++){
-    //     for(int r = std::max(-rad, -q-rad); r <= std::min(rad, -q+rad); r++){
-    //         HexCoord crd = {q, r};
-    //         edges[crd]
-    //     }
-    // }
-    if(game->lines.size() == 0) return false; // haven't even started!
     for(HexLine line : game->lines){
         edges[line.start].push_back(line.end-line.start);
         edges[line.end].push_back(line.start-line.end);
     }
 
-    // iterate through all hexagons to check for closedness
+    // iterate through all hexagons to check for closedness and proper degree stuffs
     for(int q = -rad; q <= rad; q++){
         for(int r = std::max(-rad, -q-rad); r <= std::min(rad, -q+rad); r++){
             HexCoord crd = {q, r};
             auto pieceItr = game->level.pieces.find(crd);
             int deg = edges[crd].size();
-            bool valid = deg == 2 || deg == 0 || (deg == 4 && pieceItr != game->level.pieces.end() && pieceItr->second.type == X_CROSS);
-            if(!valid) return false;
+            if(pieceItr == level->pieces.end()){
+                if(!(deg == 2 || deg == 0)) return false;
+            } else {
+                PuzzlePieceType type = pieceItr->second.type;
+                if(type == STRAIGHT_LINE || type == ROTATE_LINE && deg != 2) return false;
+                if(type == X_CROSS && deg != 4) return false;
+                if(type == NUMBER && deg != 0) return false;
+            }
         }
     }
+
+
 
     for(auto pieceAndCrd : game->level.pieces){
         PuzzlePiece piece = pieceAndCrd.second;
@@ -62,8 +66,45 @@ bool validateGameSolution(Game* game){
                 if(piece.type == ROTATE_LINE && hasStraightLine) return false; 
             }
         }
+
         if(piece.type == NUMBER){
-            // idk figure out later?
+            int numGoal = piece.data;
+            HexCoord crd = piece.position;
+            // offsets
+            static std::vector<HexCoord> aroundyCircle({
+                {1,-1}, {1,0}, {0,1}, {-1,1}, {-1,0}, {0,-1}, {1,-1}
+            });
+            // go through and check for connections
+            std::vector<int> segments;
+            int beginSeg = -1;
+            int runningSeg = 0;
+            for(int i = 0; i < aroundyCircle.size()-1; i++){
+                HexLine line = validateHexLine(crd + aroundyCircle[i], crd + aroundyCircle[i+1]);
+                bool hasLine = find(game->lines.begin(), game->lines.end(), line) != game->lines.end();
+                if(hasLine){ // if we have a line just keep going
+                    runningSeg++;
+                } else {
+                    // line is out! time to either add the segment, not do that (if its zero), or note it until we're done
+                    if(beginSeg == -1){ // note it down until we're done
+                        beginSeg = runningSeg;
+                        runningSeg = 0;
+                    }
+                    if(runningSeg != 0){ // add the segment if it exists
+                        segments.push_back(runningSeg);
+                        runningSeg = 0;
+                    }
+                }
+            }
+            if(beginSeg == -1){ // all wrapped around
+                segments.push_back(runningSeg);
+            } else if(runningSeg + beginSeg > 0){ // deal with our last segment
+                segments.push_back(runningSeg + beginSeg);
+            }
+            int maxRun = 0;
+            for(int segLen : segments){
+                if(segLen > maxRun) maxRun = segLen;
+            }
+            if(maxRun != numGoal) return false;
         }
     }
 
