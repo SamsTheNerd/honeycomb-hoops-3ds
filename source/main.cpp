@@ -42,7 +42,7 @@ void socShutdown() {
 
 int main(int argc, char* argv[])
 {
-	
+
 	GfxObj gfx;
 	graphicsInit(&gfx);
 	int ret;
@@ -67,8 +67,18 @@ int main(int argc, char* argv[])
 	// consoleInit(GFX_TOP, NULL);
 	// printf("Hello, world!\n");
 
+	std::vector<Level> levels;
+	Result rc = romfsInit();
+	if (rc){
+		printf("romfsInit: %08lX\n", rc);
+		// exit(0);
+	} else {
+		printf("romfs Init Successful!\n");
+		// levels = parsePuzzlePack("romfs:/puzzles.txt");
+	}
+
 	Game game;
-	game.level = testLevel2;
+	game.level = testLevel1;
 
 	touchPosition touch;
 
@@ -128,6 +138,8 @@ int main(int argc, char* argv[])
 		drawGame(&gfx, &game);
 	}
 
+	// can probably just do this here idk?
+	romfsExit();
 	graphicsUninit(&gfx);
 	return 0;
 }

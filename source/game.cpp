@@ -3,6 +3,8 @@
 #include <vector>
 #include <cstdio>
 #include <algorithm>
+#include <fstream>
+#include <ios>
 
 bool validateGameSolution(Game* game){
     /**
@@ -38,7 +40,7 @@ bool validateGameSolution(Game* game){
             HexCoord crd = {q, r};
             auto pieceItr = game->level.pieces.find(crd);
             int deg = edges[crd].size();
-            if(pieceItr == level->pieces.end()){
+            if(pieceItr == game->level.pieces.end()){
                 if(!(deg == 2 || deg == 0)) return false;
             } else {
                 PuzzlePieceType type = pieceItr->second.type;
@@ -57,7 +59,6 @@ bool validateGameSolution(Game* game){
         // for the ones where we care about line straightness (everything except for number)
         if(piece.type != NUMBER){
             std::vector<HexCoord> cons = edges[crd];
-            bool isChill = true;
             for(HexCoord con : cons){
                 bool hasStraightLine = (std::find(cons.begin(), cons.end(), con*-1) != cons.end());
                 // straight and xcross need to have all straight lines (ie, each line must have a matching opposite)
@@ -111,4 +112,82 @@ bool validateGameSolution(Game* game){
 
     
     return true;
+}
+
+std::map<HexCoord, PuzzlePiece> parseLevelStr(std::string lvlStr, int rad){
+    // ok so i think we're just gonna parse through and read only periods, O, K, and X
+    // we'll just kinda increment along whenever we hit each of those?
+
+    // hard part is keeping track of the coordinates
+    // we start at (0, -rad) and go left (+1, 0) rad + 1 times
+    // then we start the next row at (-1, -rad+1) and go left rad+2 times
+    // we do this (-i, -rad+i) until the longest row (starting at (-rad, 0) then we start decreasing
+    // so (-rad, +j) with rows length 2rad+1-j
+
+    // maybe we can standardize the "move back" behavior to avoid having two loops? 
+
+    static std::vector<char> charsWeCaresAbout = {'.', 'O', 'X', 'K', '0', '1', '2', '3', '4', '5', '6'};
+
+    std::map<HexCoord, PuzzlePiece> pieces;
+
+    int strIdx = 0;
+    for(int i = -rad; i <= rad; i++){
+        int rowLen = 2*rad + 1 - abs(i);
+        int initQ = std::max(-3, rad-i); // starts at 0 decreasing until it hits -3 and then 
+
+        for(int j = 0; j < rowLen; j++){
+            HexCoord crd = {initQ + j, i};
+
+            // eat junk untl we find a character we care about
+            while(std::find(charsWeCaresAbout.begin(), charsWeCaresAbout.end(), lvlStr[strIdx]) != charsWeCaresAbout.end()){
+                strIdx++;
+                if(strIdx >= lvlStr.size()) return pieces;
+            }
+            char nextChar = lvlStr[strIdx];
+            if(nextChar == '.') continue;
+            if(nextChar == '0'){ pieces[crd] = (PuzzlePiece){ .type = STRAIGHT_LINE, .position = crd}; }
+            else if(nextChar == 'X'){ pieces[crd] = (PuzzlePiece){ .type = X_CROSS, .position = crd}; }
+            else if(nextChar == 'K'){ pieces[crd] = (PuzzlePiece){ .type = ROTATE_LINE, .position = crd}; }
+            else { pieces[crd] = (PuzzlePiece){ .type = NUMBER, .data=(nextChar - '0' ), .position = crd}; }
+        }
+    }
+    return pieces;
+}
+
+// returns an empty list if there's any IO problems i guess?
+std::vector<Level> parsePuzzlePack(std::string fileName){
+    std::ifstream puzFile(fileName, std::ios::in);
+    if(!puzFile.is_open()) return {};
+    std::string line;
+
+    std::vector<Level> levels;
+
+    bool hasPuzzle = true;
+    // loop for each puzzle
+    while(hasPuzzle){
+        // first get the radius
+        getline (puzFile,line);
+        int rad = std::stoi(line);
+        std::string puzzleRules = "";
+        // read in the rules
+        for(int i = 0; i < rad*2+1;i++){
+            getline(puzFile, line);
+            puzzleRules += line;
+        }
+
+        auto pieceMap = parseLevelStr(puzzleRules, rad);
+
+        std::string sidebar = "";
+        getline (puzFile,line);
+        while(line != "==ENDPUZZLE=="){
+            sidebar += (line + "\n");
+            getline (puzFile,line);
+        }
+
+        levels.push_back({rad, sidebar, pieceMap});
+
+        // incredibly janky lol
+        if(!getline(puzFile, line)) hasPuzzle = false;
+    }
+    return levels;
 }

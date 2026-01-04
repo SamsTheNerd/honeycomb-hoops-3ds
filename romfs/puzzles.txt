@@ -1,0 +1,34 @@
+1
+ . .
+. O .
+ . . 
+Welcome to Honeycomb Hoops!
+This is a pencil-and-paper-style game
+inspired by Masyu (and not, as the
+name suggests, a cereal brand).
+
+To beat a puzzle, draw a single,
+closed, non-interesecting loop
+(hey reference!) on the grid by
+clicking and dragging with your
+mouse. You can drag over an existing
+line to remove it.
+
+The loop must touch every marked
+shape on the board. White circles
+must have the line go straight
+through them, without turning.
+
+==ENDPUZZLE==
+
+1
+ K K
+. O .
+ . K
+Black circles require the
+line to turn on them; it cannot go
+straight through. (As a reminder,
+white circles are the opposite, and
+require the line to go straight through.)
+
+==ENDPUZZLE==

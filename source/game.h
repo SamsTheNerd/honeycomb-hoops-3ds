@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <vector>
 #include <set>
 #include <map>
@@ -25,7 +26,7 @@ struct PuzzlePiece{
 
 struct Level{
     int radius;
-    char* chats;
+    std::string chats;
     std::map<HexCoord, PuzzlePiece> pieces;
 };
 // typedef struct Level Level;
@@ -38,3 +39,7 @@ struct Game{
 // typedef struct Game Game;
 
 bool validateGameSolution(Game* game);
+
+std::map<HexCoord, PuzzlePiece> parseLevelStr(std::string lvlStr, int rad);
+
+std::vector<Level> parsePuzzlePack(std::string fileName);

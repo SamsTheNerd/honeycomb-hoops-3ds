@@ -27,7 +27,7 @@ void drawGame(GfxObj* gfx, Game* game){
     C2D_SceneBegin(topScreen);
 
     static C2D_Text textObj;
-    C2D_TextParse(&textObj, gfx->textBuffer, game->level.chats);
+    C2D_TextParse(&textObj, gfx->textBuffer, game->level.chats.c_str());
     C2D_DrawText(&textObj, 0, 20, 20, 0, 1, 1);
 
     C2D_TargetClear(bottomScreen, clrWhite);
