@@ -44,7 +44,7 @@ bool validateGameSolution(Game* game){
                 if(!(deg == 2 || deg == 0)) return false;
             } else {
                 PuzzlePieceType type = pieceItr->second.type;
-                if(type == STRAIGHT_LINE || type == ROTATE_LINE && deg != 2) return false;
+                if((type == STRAIGHT_LINE || type == ROTATE_LINE) && deg != 2) return false;
                 if(type == X_CROSS && deg != 4) return false;
                 if(type == NUMBER && deg != 0) return false;
             }
@@ -133,23 +133,37 @@ std::map<HexCoord, PuzzlePiece> parseLevelStr(std::string lvlStr, int rad){
     int strIdx = 0;
     for(int i = -rad; i <= rad; i++){
         int rowLen = 2*rad + 1 - abs(i);
-        int initQ = std::max(-3, rad-i); // starts at 0 decreasing until it hits -3 and then 
+        // int initQ = std::max(-rad, rad+std::min(i,0)); // starts at 0 decreasing until it hits -rad and then 
+        int initQ = i >= 0 ? -rad : -rad-i;
+        /**
+         * -rad => 0
+         * -rad + 1 => -1
+         * 0 => -rad
+         * >0 => -rad
+         */
 
         for(int j = 0; j < rowLen; j++){
             HexCoord crd = {initQ + j, i};
+            printf("(%d, %d)", crd.q, crd.r);
 
             // eat junk untl we find a character we care about
-            while(std::find(charsWeCaresAbout.begin(), charsWeCaresAbout.end(), lvlStr[strIdx]) != charsWeCaresAbout.end()){
+            while(std::find(charsWeCaresAbout.begin(), charsWeCaresAbout.end(), lvlStr[strIdx]) == charsWeCaresAbout.end()){
+                // printf("ignoring %c\n", lvlStr[strIdx]);
                 strIdx++;
                 if(strIdx >= lvlStr.size()) return pieces;
             }
             char nextChar = lvlStr[strIdx];
+            // printf("\trelevant char: %c | strIdx = %d\n", nextChar, strIdx); 
+            strIdx++;
             if(nextChar == '.') continue;
-            if(nextChar == '0'){ pieces[crd] = (PuzzlePiece){ .type = STRAIGHT_LINE, .position = crd}; }
+            if(nextChar == 'O'){ pieces[crd] = (PuzzlePiece){ .type = STRAIGHT_LINE, .position = crd}; }
             else if(nextChar == 'X'){ pieces[crd] = (PuzzlePiece){ .type = X_CROSS, .position = crd}; }
             else if(nextChar == 'K'){ pieces[crd] = (PuzzlePiece){ .type = ROTATE_LINE, .position = crd}; }
-            else { pieces[crd] = (PuzzlePiece){ .type = NUMBER, .data=(nextChar - '0' ), .position = crd}; }
+            else { 
+                pieces[crd] = (PuzzlePiece){ .type = NUMBER, .data=(nextChar - '0' ), .position = crd}; 
+            }
         }
+        printf("\n");
     }
     return pieces;
 }
@@ -174,6 +188,7 @@ std::vector<Level> parsePuzzlePack(std::string fileName){
             getline(puzFile, line);
             puzzleRules += line;
         }
+        printf("%s\n", puzzleRules.c_str());
 
         auto pieceMap = parseLevelStr(puzzleRules, rad);
 

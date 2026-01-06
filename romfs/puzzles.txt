@@ -32,3 +32,581 @@ white circles are the opposite, and
 require the line to go straight through.)
 
 ==ENDPUZZLE==
+
+1
+ . .
+. X K
+ K .
+Black squares require the
+line to cross itself exactly once over
+them. The line cannot cross anywhere
+else! And remember that it still must
+form one continuous loop.
+
+The line has to make an "X" shape,
+not a "K" or the inside of a
+peace sign.
+
+==ENDPUZZLE==
+
+2
+  . O .
+ . X . .
+. . O . .
+ O . . .
+  . . K
+Let's try a few puzzles
+with just those pieces.
+
+==ENDPUZZLE==
+
+2
+  . O .
+ . X . .
+K O K . K
+ . K . .
+  . O K
+
+By the way, if you want to
+make your own hex-based games,
+check out RedBlobGames' hex tutorial.
+It's everything you could ever want
+to know about hexagons. This game, as
+well as many of my other projects,
+would be impossible without his work.
+
+==ENDPUZZLE==
+
+2
+  K K K
+ . X O .
+. X . . .
+ . O K O
+  . . .
+This game is made
+in Typescript, and uses the
+browser's canvas API. In other
+words, there's no game engine!
+I like making jam games like this
+because there's nothing for the
+user to download, and it works
+on everyone's computers
+regardless of their OS.
+
+The source code is available
+on Github. I apologize for the
+hideousness of src/puzzle.ts.
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . X X .
+. X . X .
+ . . X .
+  . . . 
+If you like this
+game and haven't heard of
+Masyu, I highly recommend it.
+You can find free puzzles online.
+
+It's a lot like this game,
+but designed by someone who
+designs pencil and paper games
+for a living.
+
+Which is to say, it's a lot
+like this game but better.
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . X . .
+K K K K K
+ . . . .
+  . O .
+Seriously, I can't
+recommend Masyu enough. Also,
+I'm running out of things to
+put in these sidebars.
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . X . .
+. . 6 . .
+ . . . .
+  . . . 
+Here's the last mechanic.
+Numbers must not be drawn on.
+Instead, the line must cross
+between the hexes circling
+it the given number of times,
+always "hugging" the number.
+
+I recognize this makes no sense,
+so here's a few tutorial puzzles.
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . . . .
+. . 3 . 2
+ . . . .
+  . . . 
+Again, you want the line to
+"hug" the number. A 6 (like
+in the last puzzle) needs to
+be surrounded on all sides.
+A 3 needs to be surrounded
+on exactly 3 contiguous
+sides, like it's sitting
+in a little cup.
+
+Any other lines surrounding
+the number is fine; it just
+needs to have (at least)
+one stretch of that many
+contiguous hugging segments.
+
+==ENDPUZZLE==
+
+2
+  1 . 2
+ . . . .
+. . . . 1
+ . X . .
+  . . .
+If you want to
+read or play the previous
+tutorials, just go back to
+the level select.
+
+It helps to look at the
+boundaries between hexes
+when working with numbers.
+Of the hexes surrounding
+a number, you want the line
+to pass through that many
+hex walls.
+
+==ENDPUZZLE==
+
+2
+  . K .
+ . . O .
+. O 1 . .
+ K . O K
+  . . .
+One more number
+tutorial for good luck.
+
+Thanks to members of my
+Discord server for giving me
+feedback. (The feedback was
+"The numbers, Petra, what
+do they mean?")
+
+Your solution will have the
+line "hugging" the 1 several
+times. This is OK as long
+as it only does so for 1
+tile at a time.
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . . . 3
+1 . 1 . .
+ . . . .
+  K K K 
+Back to these
+sidebars being kibitzing.
+
+This is the first
+game that I tried to put
+"juice" into. This is why I
+decided to make it so minimal;
+I didn't want to try to make
+something bombastic because
+I didn't want to bite off
+more than I could chew.
+
+If the sound effects feel
+familiar somehow, that's
+because they're from
+Google's Material Design
+framework. (CC-BY 4.0!)
+
+==ENDPUZZLE==
+
+2
+  . O .
+ . 2 . .
+. . K . .
+ . O X .
+  . . .
+There's not actually any
+graphical assets in this game,
+only sounds. All the graphics
+are drawn with primitive shapes.
+
+This means I don't have to draw
+any textures (score!) and also
+means that I can make the canvas
+as big as I like without having
+jaggy pixels.
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . 4 . .
+. . . 2 .
+ . . . .
+  . 3 .
+I implemented numbers
+last, which is why there's
+a lot of puzzles without
+them.
+
+The other rules in this
+game only mandate what
+happens on their hex,
+but the numbers mandate
+what happens on themselves
+and the 6 hexes surrounding
+each of them. This means
+there's ~7x possibilities
+and restrictions created
+by each number piece.
+
+I felt I needed a
+piece that created
+more complexity.
+Without it, I felt
+like I had to put
+a whole bunch of
+random black circles
+everywhere to corral
+the line into place.
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . . 5 .
+1 . . . .
+ . K K .
+  . . . 
+If you know the rules of
+original Masyu, you'll
+note that the pieces
+both mandate what
+happens on themself
+and the 4 squares
+surrounding them.
+
+In other words, every
+piece has this "extra
+reach" I was talking
+about in the last
+sidebar.
+
+Maybe that's why Masyu
+puzzles can be so hard
+even on a small grid
+with few pieces.
+
+==ENDPUZZLE==
+
+2
+  K . .
+ . O . .
+. . . X K
+ . O . .
+  K . . 
+Row 3 of puzzles!
+There's no new mechanic
+here, just more puzzles.
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . . . O
+K X X X K
+ . . . .
+  . O . 
+Non-video game design
+is something I'm quite
+interested by, and I
+feel like video game
+designers could learn
+a lot from them. In fact,
+I don't know if I've seen
+a single video on Youtube
+talking about board game
+design through the lens of
+a video game designer.
+
+Mark, in the offchance
+you're reading this,
+maybe you're interested
+in this topic too :]
+
+==ENDPUZZLE==
+
+2
+  K . K
+ . O . .
+K . X K 1
+ O . . .
+  . O .
+For a while I was
+considering making this game
+bee-themed, where you're figuring
+out the little bee dance you have
+to do to tell your hive-mates
+where the honey is, or whatever.
+
+I dropped the idea pretty
+quickly because I did not want
+to texture all of that.
+
+Even if I had gone for it,
+I think it would have looked
+worse than the game as-is.
+The simple, clean look I
+decided on is much easier
+to make look professional.
+
+Hopefully you agree.
+
+==ENDPUZZLE==
+
+2
+  K K K
+ K K K K
+K K 0 K K
+ K K K K
+  K K K 
+Wheeeeeee!
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . . . .
+. . O O .
+ . . O .
+  K K K
+I had the idea for
+this game years ago, after
+playing a few of the
+Zachtronics pen-and-paper
+games. I had originally
+imagined it as research
+mechanic for my Minecraft
+mod Hex Casting, as the
+way you discover great
+spells. The solution to
+the puzzle would be
+the spell pattern!
+
+I scrapped the idea
+because I would have to
+generate puzzles with
+unique solutions at
+runtime (because the
+great spell patterns
+are randomized based
+on the world seed).
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . X . .
+. . O 3 .
+ . X . .
+  . . .
+A lot of these
+puzzles have multiple
+solutions, probably.
+I did my best to make
+sure that solving each
+one is interesting, even
+if the solution isn't
+unique.
+
+Implementing numbers
+made enforcing one
+solution much easier.
+
+==ENDPUZZLE==
+
+2
+  . . .
+ . O O .
+. X K X .
+ . O O .
+  . . .
+As of time of
+writing, this is my
+favorite level in the
+game. I like how it
+forces you to make
+something asymmetrical
+even though the puzzle
+is symmetrical.
+
+(Spoilers, I guess.)
+
+==ENDPUZZLE==
+
+2
+  . O .
+ . . K .
+. . 0 K .
+ . K . .
+  . O . 
+Did you submit
+a game to the jam? If so,
+put a link in the comments
+and I'll go take a look
+at it. (Unless that's not
+allowed, in which case, I'm
+still rooting for you!)
+
+==ENDPUZZLE==
+
+3
+   K . . K
+  . . . . .
+ . . O O . .
+K . O . O K .
+ . . O O . .
+  . X X X .
+   . . . .
+Here come the
+radius 4 puzzles.
+I'n not sure if this
+actually makes the game
+better in any way,
+but I wrote an engine
+that works on any size
+of hex grid, so I
+might as well use it.
+
+==ENDPUZZLE==
+
+3
+   . . . .
+  . 0 . . .
+ . . 2 . . .
+. . . K . . .
+ . . . 5 . .
+  . . X . .
+   . . . .
+I'm running out of
+things to say, frankly.
+
+I hope you're having a
+good day. If you've been
+binging a bunch of the
+games, make sure to get
+up and drink some water!
+
+==ENDPUZZLE==
+
+3
+   1 . . 2
+  . . . X .
+ . . . X . .
+2 . . X . . 1
+ . . X . . .
+  . X . . .
+   . . . 2
+Come to think
+of it I should go get
+some water too.
+
+==ENDPUZZLE==
+
+3
+   . . . K
+  . 0 0 . .
+ . 1 . . . .
+. 0 . K . . .
+ . 1 . O . .
+  . 0 1 . .
+   . . . K
+Hexxy
+
+==ENDPUZZLE==
+
+3
+   . . . .
+  . K . . .
+ . 1 . . . .
+. K . X . K .
+ . . . . 1 .
+  . 5 . K .
+   . . . .
+Now I'm REALLY
+out of things to talk about.
+
+==ENDPUZZLE==
+
+3
+   . . . .
+  . . . . .
+ . O . K . .
+. . . 5 K . .
+ . O . K . .
+  . X . . .
+   . . . .
+Water update:
+I got some water.
+This has been your petrak@
+water update. Stay tuned for
+petrak@ food updates.
+
+==ENDPUZZLE==
+
+3
+   K . . K
+  . K . K .
+ . . . . . .
+K K . 5 . K K
+ . . . . . .
+  . K . K .
+   K . . K
+Food update:
+I got some food.
+(Peanut butter and honey sandwich.)
+
+Adding a sidebar message
+to each puzzle felt like
+a much better idea about
+20 puzzles ago.
+
+==ENDPUZZLE==
+
+3
+   . . . .
+  . 5 . . .
+ . . . O . .
+. . O X . . .
+ . . . O . .
+  . 3 . 4 .
+   . . . .
+Last level!
+You can do it!
+
+==ENDPUZZLE==

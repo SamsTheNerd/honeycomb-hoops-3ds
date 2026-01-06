@@ -38,8 +38,13 @@ DATA		:=	data
 INCLUDES	:=	include
 GRAPHICS	:=	gfx
 GFXBUILD	:=	$(BUILD)
-#ROMFS		:=	romfs
-#GFXBUILD	:=	$(ROMFS)/gfx
+ROMFS		:=	romfs
+# GFXBUILD	:=	$(ROMFS)/gfx
+
+APP_TITLE := Honeycomb Hoops 3DS
+APP_DESCRIPTION := a pen-and-paper-style game inspired by Masyu
+APP_AUTHOR := samsthenerd
+
 
 #---------------------------------------------------------------------------------
 # options for code generation
@@ -52,7 +57,7 @@ CFLAGS	:=	-g -Wall -O2 -mword-relocations \
 
 CFLAGS	+=	$(INCLUDE) -D__3DS__
 
-CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
+CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++26
 
 ASFLAGS	:=	-g $(ARCH)
 LDFLAGS	=	-specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)

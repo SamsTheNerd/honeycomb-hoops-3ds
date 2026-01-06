@@ -6,6 +6,7 @@
 #include "graphics.h"
 #include "utils.h"
 #include "game.h"
+#include "gamestates.h"
 #include "testLevels.h"
 #include <algorithm>
 #include <malloc.h>
@@ -40,11 +41,12 @@ void socShutdown() {
 
 }
 
+
+
 int main(int argc, char* argv[])
 {
 
 	GfxObj gfx;
-	graphicsInit(&gfx);
 	int ret;
 	// allocate buffer for SOC service
 	SOC_buffer = (u32*)memalign(SOC_ALIGN, SOC_BUFFERSIZE);
@@ -71,72 +73,48 @@ int main(int argc, char* argv[])
 	Result rc = romfsInit();
 	if (rc){
 		printf("romfsInit: %08lX\n", rc);
-		// exit(0);
 	} else {
 		printf("romfs Init Successful!\n");
-		// levels = parsePuzzlePack("romfs:/puzzles.txt");
+		levels = parsePuzzlePack("romfs:/puzzles.txt");
 	}
 
+	graphicsInit(&gfx);
+
 	Game game;
-	game.level = testLevel1;
+	game.level = levels[0];
 
 	touchPosition touch;
-
-	HexCoord lastPosition;
-	bool isDrawing = false;
     
     //Read the touch screen coordinates
     hidTouchRead(&touch);
 
 	float hexRad = innerHexRadius(game.level.radius, SCREEN_HEIGHT/2);
-	float detectRangeSq = 3/4*hexRad*1*hexRad*1;
 
+	GameState* currentState = new SplashState();
+	GlobalGameData gameData;
+	gameData.levels = levels;
+	
 	// Main loop
 	while (aptMainLoop())
 	{
 		hidScanInput();
 
 		// Your code goes here
-		u32 kDown = hidKeysDown();
-		if (kDown & KEY_START)
+		u32 kDown = hidKeysHeld();
+		if ((kDown & KEY_START) && (kDown & KEY_SELECT))
 			break; // break in order to return to hbmenu
 
-		// printf("\x1b[1;1HSimple citro2d shapes example");
-		// printf("\x1b[2;1HCPU:     %6.2f%%\x1b[K", C3D_GetProcessingTime()*6.0f);
-		// printf("\x1b[3;1HGPU:     %6.2f%%\x1b[K", C3D_GetDrawingTime()*6.0f);
-		// printf("\x1b[4;1HCmdBuf:  %6.2f%%\x1b[K", C3D_GetCmdBufUsage()*100.0f);
-
-		//Read the touch screen coordinates
-		
-		hidTouchRead(&touch);
-		if(touch.px <= 0 || touch.py <= 0){
-			isDrawing = false;
-		} else {
-			HexCoord onHex = screenPosToHexCoord(touch.px, touch.py, BOTTOM_SCREEN_WIDTH/2, SCREEN_HEIGHT/2, game.level.radius, SCREEN_HEIGHT/2);
-			if(hexDistance({0,0}, onHex) <= game.level.radius){
-				// printf("onHex (q: %d, r: %d) | last (q: %d, r: %d) | isDrawing: %d\n", onHex.q, onHex.r, lastPosition.q, lastPosition.r, isDrawing);
-				if(isDrawing && onHex != lastPosition){
-					// we've moved! update our lines
-					if(hexDistance(onHex, lastPosition) == 1){
-						HexLine line = validateHexLine(onHex, lastPosition);
-						auto alreadyInThereItr = std::find(game.lines.begin(), game.lines.end(), line);
-						if(alreadyInThereItr != game.lines.end()){
-							game.lines.erase(alreadyInThereItr);
-						} else {
-							game.lines.push_back(line);
-						}
-						game.victory = validateGameSolution(&game);
-					}
-				}
-				isDrawing = true;
-				lastPosition = onHex;
-			} else {
-				isDrawing = false;
-			}
+		optional<GameState*> newStateMaybe = currentState->tick(&gameData);
+		if(newStateMaybe.has_value()){
+			printf("changing?\n");
+			delete currentState;
+			currentState = *newStateMaybe;
 		}
 
-		drawGame(&gfx, &game);
+		currentState->draw(&gfx, &gameData);
+
 	}
+	delete currentState;
 
 	// can probably just do this here idk?
 	romfsExit();

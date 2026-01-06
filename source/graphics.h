@@ -12,9 +12,13 @@ struct GfxObj{
     C3D_RenderTarget* topScreen;
     C3D_RenderTarget* bottomScreen;
     C2D_TextBuf textBuffer;
+    C2D_SpriteSheet spritesheet;
 };
 
-void drawGame(GfxObj* gfx, Game* game);
+void drawPuzzle(GfxObj* gfx, Game* game, int x, int y, int size, u32 clr, u32 bgClr);
+
+// idk just standardize it 
+void drawCursor();
 
 void graphicsInit(GfxObj* gfx);
 void graphicsUninit(GfxObj* gfx);
